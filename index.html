@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>戶政服務島 v0.39｜服務資訊整合</title>
+<title>戶政服務島 v0.40｜服務資訊整合</title>
 <style>
 :root{--ink:#19324d;--muted:#6d7d8c;--panel:rgba(255,255,255,.94);--line:#dfe7ec;--sea:#24566e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
@@ -32,12 +32,18 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
 @media(max-width:800px) and (orientation:landscape){#top{top:4px}.statusCard{width:min(250px,36vw)}#panel{max-height:min(49dvh,calc(100dvh - 72px - env(safe-area-inset-bottom,0px)))}#hint{display:none}#credit{max-width:min(62vw,480px)}}@media(max-width:390px){.brandTitle{font-size:15px}.controls{gap:4px}.controls button{padding:7px 8px;font-size:10px}.statusMeta{gap:5px}.statusCard{width:min(100%,235px)}}
 .statusLight{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#82909a;box-shadow:0 0 0 2px #82909a22;vertical-align:1px}.statusLight.green{background:#36a66d;box-shadow:0 0 0 2px #36a66d28}.statusLight.yellow{background:#e4b62e;box-shadow:0 0 0 2px #e4b62e33}.statusLight.red{background:#d84a43;box-shadow:0 0 0 2px #d84a4328}.statusLight.gray{background:#87939d;box-shadow:0 0 0 2px #87939d22}.statusPill.open{background:#e8f4ec;color:#286c43}.statusPill.special{background:#fff5d8;color:#80631d}.statusPill.suspended{background:#fff0e8;color:#9c4d30}.statusPill.closed{background:#edf1f4;color:#5d6f7d}.statusPill.unconfirmed{background:#fff5dc;color:#80651e}.statusPill.unknown{background:#edf1f4;color:#5d6f7d}.statusCard .queueLine{justify-content:space-between}.queueClassifications{display:flex;gap:12px;margin-top:3px;color:#687985;font-size:10px}.queueUpdated{margin-top:3px;color:#7b8993;font-size:9px}.queueStale{color:#9a6d18;font-weight:700}.statusNoticeLimit{margin-top:5px;font-size:9px;line-height:1.45;color:#7c6e58}.deadlineText{font-size:14px;color:#725a2e}.deadlineText strong{color:#ce3737;font-size:15px;font-weight:900}.weekGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.weekDay{min-height:69px;padding:7px 5px;border-radius:9px;text-align:center;background:#edf5ed;color:#42624a}.weekDay.special{background:#fff5d8;color:#796323}.weekDay.closed{background:#fff0ee;color:#97564c}.weekDay.unknown{background:#eef1f4;color:#596c79}.weekDay .wdDate{font-size:11px;font-weight:800}.weekDay .wdName{font-size:9px;color:#71818a}.weekDay .wdHours{margin-top:4px;font-size:10px;font-weight:700}.weekDay .wdNote{margin-top:2px;font-size:9px;line-height:1.25}.weekSource{font-size:10px!important}
 .deadlineCallout{font-size:13px!important}.deadlineCallout .deadlineText{font-size:13px}.deadlineCallout .deadlineText strong{font-size:15px}
+/* v0.40 layout tuning: match search/control heights, compact mobile footer, and keep the close control fixed. */
+.search{align-self:flex-start;height:38px;padding:0;overflow:hidden}.search input{height:100%;padding:0 13px}.search button{height:100%;padding:0 16px;line-height:1}
+.controls{align-self:flex-start;margin-top:0}.controls button{height:38px;padding:0 11px;line-height:1}
+#panel{transition:transform .35s ease,top .2s ease}.panelScroll{scrollbar-gutter:stable}
+@media(max-width:800px){.search{height:34px}.search button{padding:0 12px}.controls button{height:34px;padding:0 9px}#hint{bottom:calc(68px + env(safe-area-inset-bottom,0px))}#credit{bottom:calc(9px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:390px){.search{height:33px}.controls button{height:33px}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="top">
-  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.39</span></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
+  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.40</span></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
   <form class="search" id="search"><input id="q" placeholder="想找什麼？例如：搬家、身分證、寶寶出生…"><button>搜尋</button></form>
   <div class="controls"><button id="home">↗ 全景</button><button id="day">☾ 夜景</button></div>
 </div>
@@ -54,8 +60,11 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {CSS2DRenderer,CSS2DObject} from "three/addons/renderers/CSS2DRenderer.js";
-import {serviceGuides,sourcePriority} from "./service-data-v0_39.js";
-import {officeData,getOfficeStatus,getDaySchedule,addDaysInTaipei} from "./office-data-v0_39.js";
+import {serviceGuides,sourcePriority} from "./service-data-v0_40.js";
+import {officeData,getOfficeStatus,getDaySchedule,addDaysInTaipei} from "./office-data-v0_40.js";
+// SOURCE_AUDIT_DATA_BEGIN
+const sourceAuditData={"sources":[{"id":"taichung-eservices","lastSuccessDate":"2026-11-30"},{"id":"ris","lastSuccessDate":"2026-11-29"},{"id":"taiping-office","lastSuccessDate":"2026-11-30"},{"id":"taiping-facebook","lastSuccessDate":null},{"id":"government-calendar","lastSuccessDate":"2026-11-30"},{"id":"service-content-review","lastSuccessDate":"2026-11-30"}]};
+// SOURCE_AUDIT_DATA_END
 
 const DATA={
  islands:[
@@ -87,13 +96,13 @@ let renderer=null;let rendererInitError=null;
 for(const options of [{antialias:!mobileViewport,powerPreference:mobileViewport?'default':'high-performance',failIfMajorPerformanceCaveat:false},{antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false}]){try{renderer=new THREE.WebGLRenderer(options);break}catch(error){rendererInitError=error;console.error('[戶政服務島] WebGL renderer 初始化失敗',error)}}
 if(!renderer){const errorPanel=document.createElement('div');errorPanel.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;top:16px;padding:16px;border-radius:14px;background:#fff;color:#19324d;font:14px/1.6 sans-serif;box-shadow:0 8px 30px #0005';errorPanel.innerHTML='<b>3D 場景目前無法啟動</b><p>瀏覽器未能建立可用的 WebGL 圖形環境。請確認瀏覽器硬體加速已開啟，並嘗試重新載入。</p><button type="button" style="padding:8px 12px" onclick="location.reload()">重新載入</button><details><summary>診斷資訊</summary><pre id="webglInitDetails"></pre></details>';document.body.appendChild(errorPanel);errorPanel.querySelector('#webglInitDetails').textContent=String(rendererInitError?.stack||rendererInitError||'未知初始化錯誤');window.__hukou3DCheck={ok:false,error:String(rendererInitError?.message||rendererInitError||'renderer init failed'),webgl2:!!window.WebGL2RenderingContext,webgl1:!!window.WebGLRenderingContext,userAgent:navigator.userAgent};throw rendererInitError||new Error('WebGL renderer init failed')}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobileViewport?1.25:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.debug.checkShaderErrors=true;renderer.debug.onShaderError=(gl,program,vertexShader,fragmentShader)=>{webglAlert.textContent='3D 圖形著色器編譯失敗，請重新載入或改用其他瀏覽器。';webglAlert.style.display='block';console.error('[戶政服務島] Shader 編譯或連結失敗',{programLog:gl.getProgramInfoLog(program),vertexLog:gl.getShaderInfoLog(vertexShader),fragmentLog:gl.getShaderInfoLog(fragmentShader)})};document.querySelector('#app').appendChild(renderer.domElement);
-const webglContext=renderer.getContext();const webglDetails={ok:true,webglVersion:(window.WebGL2RenderingContext&&webglContext instanceof WebGL2RenderingContext)?2:1,dpr:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),mobileViewport,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,userAgent:navigator.userAgent};try{const ext=webglContext.getExtension('WEBGL_debug_renderer_info');webglDetails.gpu=ext?webglContext.getParameter(ext.UNMASKED_RENDERER_WEBGL):'GPU 資訊受瀏覽器隱私設定限制'}catch{webglDetails.gpu='GPU 資訊無法讀取'}window.__hukou3DCheck=()=>({...webglDetails,canvasRect:(()=>{const r=renderer.domElement.getBoundingClientRect();return {width:r.width,height:r.height}})(),contextLost:webglContext.isContextLost(),rendererInfo:renderer.info});const debug3DPanel=document.createElement('pre');debug3DPanel.style.cssText='display:none;position:fixed;z-index:9998;left:8px;bottom:8px;max-width:calc(100vw - 16px);max-height:30vh;overflow:auto;padding:8px 10px;border-radius:8px;background:#102536dd;color:#fff;font:10px/1.4 monospace;white-space:pre-wrap;pointer-events:none';if(new URLSearchParams(location.search).has('debug3d')){debug3DPanel.style.display='block';document.body.appendChild(debug3DPanel);setInterval(()=>{const d=window.__hukou3DCheck();debug3DPanel.textContent='3D diagnostics\nWebGL '+d.webglVersion+' | DPR '+d.dpr+' / render '+d.renderPixelRatio+' | canvas '+d.canvasWidth+'×'+d.canvasHeight+'\nGPU: '+d.gpu+'\nContext lost: '+d.contextLost},1000)}
+const webglContext=renderer.getContext();const webglDetails={ok:true,webglVersion:(window.WebGL2RenderingContext&&webglContext instanceof WebGL2RenderingContext)?2:1,dpr:window.devicePixelRatio||1,renderPixelRatio:renderer.getPixelRatio(),mobileViewport,canvasWidth:renderer.domElement.width,canvasHeight:renderer.domElement.height,maxFragmentUniformVectors:webglContext.getParameter(webglContext.MAX_FRAGMENT_UNIFORM_VECTORS),userAgent:navigator.userAgent};try{const ext=webglContext.getExtension('WEBGL_debug_renderer_info');webglDetails.gpu=ext?webglContext.getParameter(ext.UNMASKED_RENDERER_WEBGL):'GPU 資訊受瀏覽器隱私設定限制'}catch{webglDetails.gpu='GPU 資訊無法讀取'}window.__hukou3DCheck=()=>{let pointLightCount=0;scene.traverse(o=>{if(o.isPointLight)pointLightCount++});return {...webglDetails,pointLightCount,canvasRect:(()=>{const r=renderer.domElement.getBoundingClientRect();return {width:r.width,height:r.height}})(),contextLost:webglContext.isContextLost(),rendererInfo:renderer.info}};const debug3DPanel=document.createElement('pre');debug3DPanel.style.cssText='display:none;position:fixed;z-index:9998;left:8px;bottom:8px;max-width:calc(100vw - 16px);max-height:30vh;overflow:auto;padding:8px 10px;border-radius:8px;background:#102536dd;color:#fff;font:10px/1.4 monospace;white-space:pre-wrap;pointer-events:none';if(new URLSearchParams(location.search).has('debug3d')){debug3DPanel.style.display='block';document.body.appendChild(debug3DPanel);setInterval(()=>{const d=window.__hukou3DCheck();debug3DPanel.textContent='3D diagnostics\nWebGL '+d.webglVersion+' | DPR '+d.dpr+' / render '+d.renderPixelRatio+' | canvas '+d.canvasWidth+'×'+d.canvasHeight+'\nGPU: '+d.gpu+'\nFragment uniform vectors: '+d.maxFragmentUniformVectors+' | point lights: '+d.pointLightCount+'\nContext lost: '+d.contextLost},1000)}
 const webglAlert=document.createElement('div');webglAlert.style.cssText='display:none;position:fixed;z-index:9999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#fff5df;color:#694d1b;font:13px/1.5 sans-serif;box-shadow:0 4px 18px #0004';webglAlert.textContent='3D 圖形資源暫時中斷。請稍候，或重新載入頁面。';document.body.appendChild(webglAlert);renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();webglAlert.style.display='block';console.error('[戶政服務島] WebGL context lost',window.__hukou3DCheck())});renderer.domElement.addEventListener('webglcontextrestored',()=>{try{renderer.resetState();webglAlert.style.display='none';console.info('[戶政服務島] WebGL context restored')}catch(error){webglAlert.textContent='3D 圖形資源恢復失敗，請重新載入頁面。';webglAlert.style.display='block';console.error(error)}});
 const labelRenderer=new CSS2DRenderer();labelRenderer.setSize(innerWidth,innerHeight);labelRenderer.domElement.style.position='fixed';labelRenderer.domElement.style.left='0';labelRenderer.domElement.style.top='0';labelRenderer.domElement.style.pointerEvents='none';labelRenderer.domElement.style.zIndex='2';document.body.appendChild(labelRenderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=8;controls.maxDistance=43;controls.minPolarAngle=.25;controls.maxPolarAngle=Math.PI*.46;controls.target.set(0,0,0);
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();const clickable=[];const islandGroups=[];const labels=[];const nightMaterials=[];const nightLights=[];const nightObjects=[];const orbitGroup=new THREE.Group();scene.add(orbitGroup);
 const panel=document.querySelector('#panel'),body=document.querySelector('#panelBody'),toast=document.querySelector('#toast');
-function syncPanelBounds(){if(window.innerWidth>800){const statusRect=document.querySelector('#statusCard').getBoundingClientRect(),hintRect=document.querySelector('#hint').getBoundingClientRect();panel.style.top=`${Math.max(8,Math.round(statusRect.top-10))}px`;panel.style.bottom=`${Math.max(9,Math.round(window.innerHeight-hintRect.bottom))}px`;}else{panel.style.top='auto';panel.style.bottom='calc(9px + env(safe-area-inset-bottom,0px))';}}
+function syncPanelBounds(){const brandRect=document.querySelector('.brand').getBoundingClientRect(),statusRect=document.querySelector('#statusCard').getBoundingClientRect(),gap=Math.max(4,Math.round(statusRect.top-brandRect.bottom));if(window.innerWidth>800){const controlsRect=document.querySelector('.controls').getBoundingClientRect(),hintRect=document.querySelector('#hint').getBoundingClientRect();panel.style.top=`${Math.max(8,Math.round(controlsRect.bottom+gap))}px`;panel.style.bottom=`${Math.max(9,Math.round(window.innerHeight-hintRect.bottom))}px`;}else{const creditRect=document.querySelector('#credit').getBoundingClientRect();document.querySelector('#hint').style.bottom=`calc(${Math.ceil(creditRect.height+9+gap)}px + env(safe-area-inset-bottom,0px))`;panel.style.top='auto';panel.style.bottom='calc(9px + env(safe-area-inset-bottom,0px))';}}
 requestAnimationFrame(syncPanelBounds);window.addEventListener('resize',syncPanelBounds);
 let activeIsland=null;let tween=null;let night=false;let birthChecklist={checked:new Set(),applicable:new Set()};let expandedServiceId=null;let officeStatusSnapshot=getOfficeStatus(new Date());let officeQueueSnapshot={status:"unavailable",categories:null,total:null,checkedAt:null};let queueFetchBusy=false;let queueLastAttemptFailed=false;let queueLastError=null
 
@@ -218,13 +227,15 @@ function makeSuspensionBridge(a,b,opts={}){
  const dx=b.x-a.x,dz=b.z-a.z,full=Math.hypot(dx,dz);if(full<.5)return;
  const ux=dx/full,uz=dz/full,start={x:a.x+ux*trimA,z:a.z+uz*trimA},end={x:b.x-ux*trimB,z:b.z-uz*trimB};
  const vx=-uz,vz=ux,len=Math.hypot(end.x-start.x,end.z-start.z);if(len<.5)return;
+ // Keep one functional night light per bridge; individual lantern meshes provide the remaining glow without multiplying fragment uniforms.
+ const bridgeGlow=new THREE.PointLight(0xffb951,0,3.2,1.4);bridgeGlow.position.set((start.x+end.x)*.5,deckY+.34,(start.z+end.z)*.5);bridgeGlow.userData.nightLamp=true;orbitGroup.add(bridgeGlow);nightLights.push(bridgeGlow);
  const angle=-Math.atan2(dz,dx),count=Math.max(9,Math.floor(len/.23));
  // Individual dark walnut planks with visible narrow gaps, gently sagging toward the middle.
  for(let i=0;i<count;i++){
   const t=(i+.5)/count,x=start.x+(end.x-start.x)*t,z=start.z+(end.z-start.z)*t;
   const plank=new THREE.Mesh(new THREE.BoxGeometry(len/count-.035,.085,width),mat(i%3===0?0x63442f:(i%2?0x805638:0x956b45),.92));
   plank.position.set(x,deckY-.10*Math.sin(Math.PI*t),z);plank.rotation.y=angle;plank.castShadow=true;plank.receiveShadow=true;orbitGroup.add(plank);
-  if(i%Math.max(1,Math.floor(count/4))===0){const lantern=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0}));lantern.position.set(x,deckY+.28-.10*Math.sin(Math.PI*t),z);orbitGroup.add(lantern);const glow=new THREE.PointLight(0xffb951,0,2.8,1.4);glow.position.copy(lantern.position);glow.userData.nightLamp=true;orbitGroup.add(glow);nightLights.push(glow);nightMaterials.push(lantern.material)}
+ if(i%Math.max(1,Math.floor(count/4))===0){const lantern=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0}));lantern.position.set(x,deckY+.28-.10*Math.sin(Math.PI*t),z);orbitGroup.add(lantern);nightMaterials.push(lantern.material)}
  }
  // Rope rails on both sides: a smooth suspended curve, not rigid metal balusters.
  for(const side of [-1,1]){
@@ -468,9 +479,9 @@ function setupWorld(){
  for(let i=0;i<8;i++)makeRoad(DATA.islands[i].pos,DATA.islands[(i+1)%8].pos);
  clickable.push(centralOffice());
 }
-let sourceAuditSnapshot=[];
+let sourceAuditSnapshot=sourceAuditData.sources||[];
 function auditDateFor(source){const row=sourceAuditSnapshot.find(item=>item.id===source.id);if(row?.lastSuccessDate)return row.lastSuccessDate;if(row?.lastSuccessAt)return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(row.lastSuccessAt));return source.checkedAt;}
-async function refreshSourceAudit(){try{const response=await fetch('./source-audit-v0_39.json',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(!Array.isArray(data.sources))throw new Error('audit ledger format');sourceAuditSnapshot=data.sources;if(activeIsland){const rows=body.querySelectorAll('.source li');sourcePriority.slice(0,3).forEach((src,index)=>{if(rows[index])rows[index].lastChild.textContent='（查核：'+auditDateFor(src)+'）';});}}catch(error){console.warn('[戶政服務島] 查核日期檔讀取失敗；使用既有來源日期。',error);}}
+function refreshSourceAudit(){sourceAuditSnapshot=Array.isArray(sourceAuditData.sources)?sourceAuditData.sources:[];if(activeIsland){const rows=body.querySelectorAll('.source li');sourcePriority.slice(0,3).forEach((src,index)=>{if(rows[index])rows[index].lastChild.textContent='（查核：'+auditDateFor(src)+'）';});}}
 function openIsland(d){document.querySelector('#panelScroll').scrollTop=0;birthChecklist={checked:new Set(),applicable:new Set()};expandedServiceId=null;activeIsland=d;const sourceRows=sourcePriority.slice(0,3).map(s=>`<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener">${escapeHTML(s.title)}</a>（查核：${escapeHTML(auditDateFor(s))}）</li>`).join('');body.innerHTML=`<h2 class="panelTitle"><span class="panelTitleIcon" aria-hidden="true">${escapeHTML(d.icon)}</span><span>${escapeHTML(d.name)}</span></h2><div class="desc">${d.desc}</div>${d.items.map((it,i)=>`<div class="service" role="button" tabindex="0" aria-expanded="false" data-index="${i}"><b>${it[2]}</b><span>${it[1]}</span></div>`).join('')}<div class="source"><b>官方資料來源</b><ul class="guideSourceList">${sourceRows}</ul></div>`;panel.classList.add('open');document.querySelectorAll('.service').forEach(el=>{const toggle=()=>showService(d,Number(el.dataset.index),el);el.addEventListener('click',toggle);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});});}
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function guideSources(ids,guide){return (ids||[]).map(id=>guide.sources.find(s=>s.id===id)).filter(Boolean).map(s=>`<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener">${escapeHTML(s.publisher)}：${escapeHTML(s.title)}</a>`).join('　');}
@@ -501,20 +512,8 @@ function showService(d,i,card){
  const p=g.position,from=camera.position.clone(),fromTarget=controls.target.clone();
  const desiredRot=-Math.atan2(p.x,p.z),currentRot=orbitGroup.rotation.y;
  const delta=Math.atan2(Math.sin(desiredRot-currentRot),Math.cos(desiredRot-currentRot)),toRot=currentRot+delta;
- const cameraFraming={
-  life:{target:[2.10,0,4.00],offset:[7.35,13.65,14.00]},
-  move:{target:[2.20,0,3.85],offset:[7.42,13.72,14.06]},
-  id:{target:[1.98,0,4.15],offset:[7.26,13.58,13.92]},
-  docs:{target:[2.26,0,3.92],offset:[7.48,13.76,14.12]},
-  seal:{target:[2.04,0,4.08],offset:[7.31,13.62,13.98]},
-  online:{target:[2.18,0,4.18],offset:[7.40,13.70,14.08]},
-  cross:{target:[1.94,0,3.90],offset:[7.22,13.56,13.88]},
-  special:{target:[2.24,0,4.10],offset:[7.46,13.74,14.10]}
- };
- const framing=cameraFraming[g.userData.data.id]||cameraFraming.life;
- const toTarget=new THREE.Vector3(...framing.target),cameraOffset=new THREE.Vector3(...framing.offset);
- const to=toTarget.clone().add(cameraOffset);
- tween={startTime:performance.now(),duration:800,from,to,fromTarget,toTarget,fromRot:orbitGroup.rotation.y,toRot};
+ const toTarget=new THREE.Vector3(2.10,0,4.00),to=new THREE.Vector3(9.45,13.65,18.00);
+ tween={startTime:performance.now(),duration:900,phase:.38,from,to,fromTarget,toTarget,fromRot:orbitGroup.rotation.y,toRot};
 }
 function resetView(){
  const from=camera.position.clone(),targetPos=new THREE.Vector3(12,14,22),fromTarget=controls.target.clone();
@@ -522,9 +521,9 @@ function resetView(){
  panel.classList.remove('open');activeIsland=null;
 }
 function animateTween(){
- if(!tween)return;const progress=Math.min((performance.now()-tween.startTime)/tween.duration,1),e=1-Math.pow(1-progress,3);
- camera.position.lerpVectors(tween.from,tween.to,e);controls.target.lerpVectors(tween.fromTarget,tween.toTarget,e);
- if(tween.fromRot!==undefined)orbitGroup.rotation.y=THREE.MathUtils.lerp(tween.fromRot,tween.toRot,e);
+ if(!tween)return;const progress=Math.min((performance.now()-tween.startTime)/tween.duration,1),phase=tween.phase??0,e=1-Math.pow(1-progress,3);
+ if(phase===0||progress<phase){const cameraProgress=phase?Math.min(progress/phase,1):progress,cameraEase=1-Math.pow(1-cameraProgress,3);camera.position.lerpVectors(tween.from,tween.to,cameraEase);controls.target.lerpVectors(tween.fromTarget,tween.toTarget,cameraEase);if(tween.fromRot!==undefined&&phase===0)orbitGroup.rotation.y=THREE.MathUtils.lerp(tween.fromRot,tween.toRot,e);}
+ else if(tween.fromRot!==undefined){const rotationProgress=Math.min((progress-phase)/(1-phase),1),rotationEase=1-Math.pow(1-rotationProgress,3);orbitGroup.rotation.y=THREE.MathUtils.lerp(tween.fromRot,tween.toRot,rotationEase);}
  if(tween.resetScales){for(const g of islandGroups)g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x,.66,e));}
  if(progress>=1){if(tween.resetScales)for(const g of islandGroups)g.scale.setScalar(.66);tween=null;}
 }
