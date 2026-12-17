@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>戶政服務島 v0.69｜服務資訊整合</title>
+<title>戶政服務島 v0.70｜服務資訊整合</title>
 <style>
 :root{--ink:#19324d;--muted:#6d7d8c;--panel:rgba(255,255,255,.94);--line:#dfe7ec;--sea:#24566e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
@@ -84,7 +84,7 @@ body{background:#173f56}#app{position:fixed;inset:0}canvas{display:block}
 <body>
 <div id="app"></div>
 <div id="top">
-  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.69</span></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
+  <div class="brandGroup"><div class="brand"><b class="brandTitle">🏝️ 戶政服務島 <small>非官方</small></b><span>從生活需求找到戶政服務｜v0.70</span></div><div id="statusCard" class="statusCard" role="status" aria-live="polite"></div></div>
   <form class="search" id="search"><input id="q" placeholder="想找什麼？例如：搬家、身分證、寶寶出生…"><button>搜尋</button></form>
   <div class="controls"><button id="home">↗ 全景</button><button id="day">☾ 夜景</button></div>
 </div>
@@ -192,7 +192,7 @@ controls.addEventListener('start',()=>{if(isMobileUI())mobileUserMoved=true;});
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();const clickable=[];const islandGroups=[];const labels=[];const nightMaterials=[];const nightLights=[];const nightObjects=[];const animatedPeople=[];const animatedVehicles=[];const flyers=[];const nightOnlyObjects=[];const dayNightLights={};const mistPatches=[];const themeNightMaterials=[];const orbitGroup=new THREE.Group();scene.add(orbitGroup);
 const panel=document.querySelector('#panel'),body=document.querySelector('#panelBody'),toast=document.querySelector('#toast');
 function syncMobilePanelLayout(){const enabled=isMobileLandscape()&&panel.classList.contains('open');document.body.classList.toggle('mobile-landscape-card',enabled);labelRenderer.domElement.classList.toggle('mobile-landscape-card',enabled);}
-function syncPanelBounds(){const brandRect=document.querySelector('.brand').getBoundingClientRect(),statusRect=document.querySelector('#statusCard').getBoundingClientRect(),gap=Math.max(4,Math.round(statusRect.top-brandRect.bottom));if(!isMobileUI()){const controlsRect=document.querySelector('.controls').getBoundingClientRect(),hintRect=document.querySelector('#hint').getBoundingClientRect();panel.style.top=`${Math.max(8,Math.round(controlsRect.bottom+gap))}px`;panel.style.bottom=`${Math.max(9,Math.round(window.innerHeight-hintRect.bottom))}px`;}else{const creditRect=document.querySelector('#credit').getBoundingClientRect();document.querySelector('#hint').style.bottom=`calc(${Math.ceil(creditRect.height+9+gap)}px + env(safe-area-inset-bottom,0px))`;document.querySelector('#credit').style.top='';if(isMobileLandscape()&&panel.classList.contains('open')){panel.style.top='8px';panel.style.bottom='8px';}else{panel.style.top='auto';panel.style.bottom='calc(9px + env(safe-area-inset-bottom,0px))';}}}
+function syncPanelBounds(){const brandRect=document.querySelector('.brand').getBoundingClientRect(),statusRect=document.querySelector('#statusCard').getBoundingClientRect(),gap=Math.max(4,Math.round(statusRect.top-brandRect.bottom));if(!isMobileUI()){const controlsRect=document.querySelector('.controls').getBoundingClientRect(),hintRect=document.querySelector('#hint').getBoundingClientRect();panel.style.top=`${Math.max(8,Math.round(controlsRect.bottom+gap))}px`;panel.style.bottom=`${Math.max(9,Math.round(window.innerHeight-hintRect.bottom))}px`;}else{const creditRect=document.querySelector('#credit').getBoundingClientRect();document.querySelector('#hint').style.bottom=`calc(${Math.ceil(creditRect.height+9+gap)}px + env(safe-area-inset-bottom,0px))`;const creditEl=document.querySelector('#credit');creditEl.style.top='';if(isMobileLandscape()){creditEl.style.left=`${Math.round(statusRect.left)}px`;creditEl.style.width=`${Math.round(statusRect.width)}px`;}else{creditEl.style.left='';creditEl.style.width='';}if(isMobileLandscape()&&panel.classList.contains('open')){panel.style.top='8px';panel.style.bottom='8px';}else{panel.style.top='auto';panel.style.bottom='calc(9px + env(safe-area-inset-bottom,0px))';}}}
 requestAnimationFrame(syncPanelBounds);window.addEventListener('resize',syncPanelBounds);
 let activeIsland=null;let tween=null;let night=false;let birthChecklist={checked:new Set(),applicable:new Set()};let expandedServiceId=null;let officeStatusSnapshot=getOfficeStatus(new Date());let officeQueueSnapshot={status:"unavailable",categories:null,total:null,checkedAt:null};let queueFetchBusy=false;let queueLastAttemptFailed=false;let queueLastError=null
 
@@ -227,7 +227,7 @@ function refreshOfficeStatus(){officeStatusSnapshot=getOfficeStatus(new Date());
 function openOfficePanel(){
  activeIsland=null;expandedServiceId=null;birthChecklist={checked:new Set(),applicable:new Set()};
  document.querySelector('#panelScroll').scrollTop=0;body.innerHTML=`<h2 class="panelTitle"><span class="panelTitleIcon" aria-hidden="true">🏢</span><span>${escapeStatusText(officeData.name)}</span></h2><div class="officePanel"><section class="officeStatusBox"><h3>目前服務狀況</h3><div id="officeStatusContent">${statusDetailsHTML(officeStatusSnapshot)}</div></section><section><h3>未來 7 天服務時段</h3>${scheduleWeekHTML()}<p class="weekSource"><a href="${officeData.hoursUrl}" target="_blank" rel="noopener">查看官方服務時間說明 ↗</a>　·　<a href="https://www.dgpa.gov.tw/informationlist?uid=30" target="_blank" rel="noopener">政府辦公日曆 ↗</a></p></section><section><h3>機關基本資料</h3><div class="officeFact"><b>機關名稱：</b>${escapeStatusText(officeData.name)}<br><b>地址：</b>${escapeStatusText(officeData.address)}<br><b>電話：</b>${escapeStatusText(officeData.telephone)}<br><a href="${officeData.website}" target="_blank" rel="noopener">太平戶政官方網站 ↗</a></div></section><section><h3>停車資訊</h3><div class="officeFact"><b>${escapeStatusText(officeData.parking.name)}</b><br><b>位置：</b>${escapeStatusText(officeData.parking.location)}<p><b>汽車收費方式：</b><br>${officeData.parking.carRates.map(escapeStatusText).join('<br>')}<br><b>機車：</b>${escapeStatusText(officeData.parking.motorcycle)}</p><a href="${officeData.parking.mapUrl}" target="_blank" rel="noopener">Google Maps（新分頁） ↗</a><br><a href="${officeData.parkingUrl}" target="_blank" rel="noopener">戶政事務所停車公告 ↗</a></div></section><section><h3>官方資訊與公告</h3><p><a href="${officeData.website}" target="_blank" rel="noopener">太平戶政官網</a></p><p><a href="${officeData.officialFacebookPageUrl}" target="_blank" rel="noopener">太平戶政官方 Facebook 粉絲專頁</a></p><small>資料查核日期：${escapeStatusText(auditDateFor(sourcePriority.find(item=>item.id==='taiping-office')||{id:'taiping-office'}))}。</small></section></div>`;
- panel.classList.add('open');syncMobilePanelLayout();resizeScene();
+ panel.classList.add('open');syncMobilePanelLayout();resizeScene();syncPanelBounds();
 }
 
 function mat(c,rough=.85,metal=0){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});}
